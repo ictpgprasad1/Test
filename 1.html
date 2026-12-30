@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 10 ICT - Group 1 Quiz (1-20)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Sinhala", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button, input {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--card);
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #0f172a; border: none; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #0b1220;
+      border: 1px solid var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 860px; margin: 20px auto; padding: 0 16px 60px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .q-title { font-weight: 700; margin-bottom: 10px; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .opt input { margin: 0; width: auto; }
+    .notice {
+      padding: 14px;
+      border-radius: 10px;
+      background: #0b1220;
+      border: 1px solid var(--accent);
+      margin-top: 16px;
+    }
+    .unlock-box { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .bad { color: var(--bad); font-weight: 700; }
+    .small { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong id="headingText">10 ශ්‍රේණිය ICT — 1 වන කාණ්ඩය (ප්‍රශ්න 1–20)</strong>
+      <div class="small" id="subText">වරණ: 1, 2, 3, 4 | Submit හෝ Timer අවසන් වූ පසු Lock වේ</div>
+    </div>
+    <div class="controls">
+      <button id="langBtn" type="button">English</button>
+      <div class="timer" id="timerBox">20:00</div>
+      <button class="primary" id="submitBtn" type="button">Submit</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <label for="studentName" id="nameLabel">ශිෂ්‍යයාගේ නම / Student Name:</label>
+      <input id="studentName" type="text" placeholder="නම ඇතුළත් කරන්න" style="width:100%; margin-top:6px;" />
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <div id="lockedNotice" class="notice" style="display:none;">
+      <div id="lockedMsg">ඔබේ පිළිතුරු සුරැකී Lock වී ඇත. ගුරුවරයා සාකච්ඡාවෙන් පසු ලබා දෙන Unlock Code ඇතුළත් කර ලකුණු බලන්න.</div>
+      <div class="unlock-box">
+        <input id="unlockCode" type="text" placeholder="Unlock Code (e.g. G10-GRP1)" />
+        <button class="primary" id="unlockBtn" type="button">Show Score</button>
+      </div>
+      <div id="scoreOutput" style="margin-top:14px;"></div>
+    </div>
+  </main>
+
+  <script>
+    const QUIZ_ID = "g10_ict_grp1_v1";
+    const DURATION_SECONDS = 20 * 60;
+    const UNLOCK_CODE = "G10-GRP1";
+
+    // Notebook sources ඇසුරින් සැකසූ ආරම්භක ප්‍රශ්න (අවශ්‍ය පරිදි 20 දක්වා පුරවන්න)
+    const QUESTIONS = [
+      {
+        id: 1,
+        si: "වගුගත කළ ලකුණු එකතු කිරීමෙන්, සාමාන්‍යය ගණනය කිරීමෙන් සහ ශ්‍රේණිය (Rank) සකස් කිරීමෙන් ලැබෙන ප්‍රතිඵලය කුමක්ද?",
+        en: "What is the result obtained by summing tabulated marks, calculating the average, and determining the rank?",
+        options: ["Data / දත්ත", "Information / තොරතුරු", "Hardware / දෘඩාංග", "Storage / ආචයනය"],
+        answer: 2
+      },
+      {
+        id: 2,
+        si: "පහත සඳහන් ඒවායින් ද්වි-මාර්ග සන්නිවේදනයට (Two-way communication) ඉඩ සලසන Interactive Media උදාහරණයක් වන්නේ කුමක්ද?",
+        en: "Which of the following is an example of Interactive Media that enables two-way communication?",
+        options: ["Printed newspaper", "YouTube / Social Media", "Billboards", "Static poster"],
+        answer: 2
+      },
+      {
+        id: 3,
+        si: "පරිශීලක දත්ත මත පදනම්ව ඉලක්කගත දැන්වීම් (Targeted advertisements) සක්‍රීය කිරීමට ICT මෙවලම් උපකාරී වන්නේ කුමන ක්ෂේත්‍රයේද?",
+        en: "In which area do ICT tools help activate targeted advertisements based on user data?",
+        options: ["Advertising and Marketing", "File Compression", "BIOS Configuration", "Disk Defragmentation"],
+        answer: 1
+      },
+      {
+        id: 4,
+        si: "පෙළ, රූප, ශ්‍රව්‍ය, දෘශ්‍ය සහ සජීවීකරණ එක් කර වඩාත් ආකර්ෂණීය ඉදිරිපත් කිරීමක් සෑදීම හඳුන්වන්නේ කුමන නමකින්ද?",
+        en: "What is combining text, images, audio, video, and animation for a more attractive presentation called?",
+        options: ["Database Indexing", "Multimedia Integration", "Packet Switching", "Compiler Linking"],
+        answer: 2
+      },
+      {
+        id: 5,
+        si: "ශ්‍රී ලංකාවේ ඕනෑම තැනක සිට ඕනෑම වේලාවක අධ්‍යාපනය ලැබීමට සඳහන් කර ඇති ජාතික වෙබ් ද්වාරය (e-thaksalawa) කුමන වසමේ පවතීද?",
+        en: "Under which domain is the national e-learning portal (e-thaksalawa) mentioned for anytime, anywhere learning?",
+        options: ["moe.gov.lk", "example.org", "edu.uk", "gov.us"],
+        answer: 1
+      },
+      {
+        id: 6,
+        si: "පාසල් සහ උසස් අධ්‍යාපන කළමනාකරණය සඳහා භාවිත කරන පද්ධතියේ කෙටි යෙදුම (LMS) කුමක්ද?",
+        en: "What is the abbreviation (LMS) of the system used for school and higher education management?",
+        options: ["Local Mail Server", "Learning Management System", "Logic Memory Slot", "Link Monitor Service"],
+        answer: 2
+      }
+    ];
+
+    let lang = "si";
+    const storageKey = `${QUIZ_ID}_state`;
+    let state = JSON.parse(localStorage.getItem(storageKey) || "null") || {
+      startTime: Date.now(),
+      answers: {},
+      name: "",
+      submitted: false
+    };
+    if (!state.startTime) { state.startTime = Date.now(); saveState(); }
+
+    function saveState() { localStorage.setItem(storageKey, JSON.stringify(state)); }
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      document.getElementById("studentName").value = state.name || "";
+      document.getElementById("studentName").disabled = state.submitted;
+
+      container.innerHTML = QUESTIONS.map((q, idx) => {
+        const qText = lang === "si" ? q.si : q.en;
+        const optsHtml = q.options.map((opt, i) => {
+          const num = i + 1;
+          const checked = state.answers[q.id] === num ? "checked" : "";
+          const disabled = state.submitted ? "disabled" : "";
+          return `
+            <label class="opt">
+              <input type="radio" name="q_${q.id}" value="${num}" ${checked} ${disabled} onchange="selectAns(${q.id}, ${num})" />
+              <span><strong>${num}.</strong> ${opt}</span>
+            </label>
+          `;
+        }).join("");
+        return `<div class="card"><div class="q-title">${idx + 1}. ${qText}</div>${optsHtml}</div>`;
+      }).join("");
+
+      document.getElementById("submitBtn").disabled = state.submitted;
+      if (state.submitted) document.getElementById("lockedNotice").style.display = "block";
+    }
+
+    window.selectAns = (qId, val) => {
+      if (state.submitted) return;
+      state.answers[qId] = val;
+      saveState();
+    };
+
+    function lockQuiz() {
+      if (state.submitted) return;
+      state.name = document.getElementById("studentName").value.trim();
+      state.submitted = true;
+      saveState();
+      renderQuiz();
+    }
+
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+      const rem = Math.max(0, DURATION_SECONDS - elapsed);
+      const m = String(Math.floor(rem / 60)).padStart(2, "0");
+      const s = String(rem % 60).padStart(2, "0");
+      document.getElementById("timerBox").textContent = `${m}:${s}`;
+      if (rem <= 0 && !state.submitted) lockQuiz();
+    }
+
+    document.getElementById("studentName").addEventListener("input", (e) => {
+      state.name = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", lockQuiz);
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "si" ? "en" : "si";
+      document.getElementById("langBtn").textContent = lang === "si" ? "English" : "සිංහල";
+      document.getElementById("headingText").textContent = lang === "si"
+        ? "10 ශ්‍රේණිය ICT — 1 වන කාණ්ඩය (ප්‍රශ්න 1–20)"
+        : "Grade 10 ICT — Group 1 (Questions 1–20)";
+      renderQuiz();
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const code = document.getElementById("unlockCode").value.trim();
+      const out = document.getElementById("scoreOutput");
+      if (code !== UNLOCK_CODE) {
+        out.innerHTML = `<span class="bad">Invalid Unlock Code.</span>`;
+        return;
+      }
+      let score = 0;
+      const rows = QUESTIONS.map((q, i) => {
+        const picked = state.answers[q.id] || "-";
+        const ok = picked === q.answer;
+        if (ok) score++;
+        return `<div>Q${i + 1}: Your <strong>${picked}</strong> | Correct <strong>${q.answer}</strong> — <span class="${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"}</span></div>`;
+      }).join("");
+      out.innerHTML = `<div><strong>${state.name || "Student"} — Score: ${score} / ${QUESTIONS.length}</strong></div>${rows}`;
+    });
+
+    renderQuiz();
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>
